@@ -13,7 +13,7 @@
 <meta property="og:title" content="Yuki Tera Solution (YQ): Create. Upgrade. AcceleratioN.">
 <meta property="og:description" content="Strategic IT consulting & solution partner untuk membantu bisnis meningkatkan efisiensi, kontrol, dan pertumbuhan melalui teknologi yang terukur dan scalable.">
 <meta property="og:url" content="https://www.yukiterasolution.com/">
-<meta property="og:image" content="https://kelvindesman.com/yukiterasolution-site/assets/hero.webp">
+<meta property="og:image" content="https://kelvindesman.github.io/yukiterasolution-site/assets/hero.webp">
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo.png" type="image/png">
@@ -32,7 +32,7 @@
       "legalName": "PT Yuki Tera Akselerasi",
       "alternateName": ["YQ", "Yuki Tera Akselerasi"],
       "url": "https://www.yukiterasolution.com/",
-      "logo": "https://kelvindesman.com/yukiterasolution-site/assets/logo-512.png",
+      "logo": "https://kelvindesman.github.io/yukiterasolution-site/assets/logo-512.png",
       "slogan": "Create. Upgrade. AcceleratioN.",
       "description": "Strategic business & technology partner: IT solutions, managed services, enterprise infrastructure and systems, dan practical AI solutions untuk bisnis di Indonesia.",
       "email": "business@yukiterasolution.com",
@@ -227,7 +227,17 @@ details.menu[open] .drop{display:grid}
 .cards svg{width:24px;height:24px;color:var(--orange);justify-self:center}
 .cards small{display:block;color:#AFC0D1;font-size:13px}
 .cards span{font-weight:600;overflow-wrap:anywhere}
-.contact img{border-radius:20px}
+.inq{background:#fff;color:var(--ink);border-radius:20px;padding:clamp(22px,3vw,32px);display:grid;gap:6px}
+.inq h3{color:var(--navy);margin:0}
+.inq .hint{color:var(--mute);font-size:15px;margin:0 0 8px}
+.inq label{font-weight:600;font-size:15px;color:var(--navy);margin-top:8px}
+.inq input,.inq select,.inq textarea{font:16px var(--fb);padding:12px 14px;min-height:48px;border:1.5px solid #B9C4CF;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.inq input:focus,.inq select:focus,.inq textarea:focus{border-color:var(--navy);outline:3px solid rgba(242,103,38,.45);outline-offset:1px}
+.inq [aria-invalid=true]{border-color:#C62828}
+.inq small{color:var(--mute);font-size:13px}
+.inq .err{color:#B3261E;font-weight:600;margin:6px 0 0}
+.inq .ok{color:#1B5E20;font-weight:600;margin:6px 0 0}
+.inq button{margin-top:14px;justify-self:start}
 @media(max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
 
 footer{background:#031A2E;color:#9FB2C5;font-size:14px;padding:28px 0}
@@ -411,7 +421,26 @@ footer b{color:#fff}
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.6"/></svg><div><small>Lokasi</small><span>Teranea Serpong, Kec. Pagedangan, Kab. Tangerang, Banten 15330</span></div></div>
       </div>
     </div>
-    <img src="assets/contact.webp" alt="Ilustrasi diskusi kemitraan bisnis dan teknologi" width="900" height="600" loading="lazy">
+    <form class="inq" id="inquiry" data-endpoint="" novalidate aria-labelledby="inq-title">
+      <h3 id="inq-title">Kirim pertanyaan</h3>
+      <p class="hint">Tim kami membalas di jam kerja. Kolom bertanda * wajib diisi.</p>
+      <label for="f-name">Nama *</label>
+      <input id="f-name" name="name" autocomplete="name" required>
+      <label for="f-company">Perusahaan</label>
+      <input id="f-company" name="company" autocomplete="organization">
+      <label for="f-contact">Email atau WhatsApp *</label>
+      <input id="f-contact" name="contact" autocomplete="email" required aria-describedby="f-contact-help">
+      <small id="f-contact-help">Contoh: nama@perusahaan.co.id atau 0812xxxxxxx</small>
+      <label for="f-need">Kebutuhan</label>
+      <select id="f-need" name="need">
+        <option>Konsultasi IT &amp; proyek</option><option>AkashiQ (DMS)</option><option>BosQ (POS &amp; ERP Lite)</option><option>KonekQ (HRIS)</option><option>OTP Services</option><option>Omnichannel AI</option><option>GPS Tracking</option><option>YubiKey</option><option>Lainnya</option>
+      </select>
+      <label for="f-msg">Pesan *</label>
+      <textarea id="f-msg" name="message" rows="4" required></textarea>
+      <p class="err" id="f-err" role="alert" hidden></p>
+      <button class="btn btn-cta" type="submit">Kirim pertanyaan</button>
+      <p class="ok" id="f-ok" role="status" hidden></p>
+    </form>
   </div>
 </section>
 </main>
@@ -423,5 +452,27 @@ footer b{color:#fff}
   </div>
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();document.querySelectorAll('.drop a').forEach(a=>a.addEventListener('click',()=>a.closest('details').removeAttribute('open')))</script>
+<script>
+{
+const f=document.getElementById('inquiry'), err=document.getElementById('f-err'), ok=document.getElementById('f-ok');
+f.addEventListener('submit',async e=>{
+  e.preventDefault(); err.hidden=true; ok.hidden=true;
+  const req=[...f.querySelectorAll('[required]')]; let bad=null;
+  req.forEach(i=>{const v=!i.value.trim(); i.setAttribute('aria-invalid',v); if(v&&!bad)bad=i});
+  if(bad){err.textContent='Mohon lengkapi: '+req.filter(i=>!i.value.trim()).map(i=>f.querySelector('label[for='+i.id+']').textContent.replace(' *','')).join(', ')+'.';err.hidden=false;bad.focus();return}
+  const d=Object.fromEntries(new FormData(f)); d.page=location.href; d.sent_at=new Date().toISOString();
+  const btn=f.querySelector('button'); btn.disabled=true; btn.textContent='Mengirim…';
+  const ep=f.dataset.endpoint;
+  if(ep){
+    try{const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}); if(!r.ok)throw 0;
+      ok.textContent='Terima kasih, '+d.name+'. Pertanyaan Anda sudah kami terima dan akan dibalas melalui '+d.contact+'.'; ok.hidden=false; f.reset(); btn.disabled=false; btn.textContent='Kirim pertanyaan'; return}catch(x){}
+  }
+  const t='Halo YQ, saya '+d.name+(d.company?' dari '+d.company:'')+'.\nKebutuhan: '+d.need+'\n'+d.message+'\nKontak: '+d.contact;
+  ok.textContent='Membuka WhatsApp untuk mengirim pertanyaan Anda…'; ok.hidden=false;
+  btn.disabled=false; btn.textContent='Kirim pertanyaan';
+  location.href='https://wa.me/6281776612168?text='+encodeURIComponent(t);
+});
+}
+</script>
 </body>
 </html>
